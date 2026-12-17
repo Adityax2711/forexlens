@@ -1,0 +1,33 @@
+{
+  "_comment": "DEMO / ILLUSTRATIVE fee data. These values are NOT taken from any bank document. They exist so debit-card and forex-card flows (flat fees, embedded margins, ATM rules) can be exercised. They are labelled 'demo' everywhere in the API and UI. Replace with verified records before any real-world use.",
+  "cards": [
+    {
+      "bank": "hdfc-bank", "slug": "demo-hdfc-debit", "name": "HDFC Bank Debit Card (DEMO values)", "card_type": "debit", "network": null,
+      "notes": "Generic debit card with illustrative charges.",
+      "rules": [
+        {"applies_to": "purchase", "markup_pct": "3.5", "fee_pct": "0", "fee_fixed_inr": "0", "gst_pct": "18", "limitations": "DEMO values."},
+        {"applies_to": "atm", "markup_pct": "3.5", "fee_pct": "0", "fee_fixed_inr": "125", "gst_pct": "18", "limitations": "DEMO values. Flat ATM fee is illustrative."}
+      ]
+    },
+    {
+      "bank": "kotak-mahindra-bank", "slug": "demo-kotak-debit", "name": "Kotak Debit Card (DEMO values)", "card_type": "debit", "network": null,
+      "notes": "Illustrative: percentage fee with a minimum and a maximum.",
+      "rules": [{"applies_to": "purchase", "markup_pct": "2.0", "fee_pct": "1.0", "fee_fixed_inr": "0", "fee_min_inr": "50", "fee_max_inr": "500", "gst_pct": "18", "limitations": "DEMO values."}]
+    },
+    {
+      "bank": "icici-bank", "slug": "demo-icici-forex-card", "name": "ICICI Bank Forex Card (DEMO values)", "card_type": "forex", "network": null,
+      "notes": "Illustrative prepaid forex card whose quoted rate already includes its margin.",
+      "rules": [{"applies_to": "purchase", "markup_pct": "1.5", "markup_application": "embedded_in_rate", "fee_pct": "0", "fee_fixed_inr": "0", "gst_pct": "18", "limitations": "DEMO values. Prepaid card: load a currency balance before travel; reload and encashment fees are not modelled."}]
+    },
+    {
+      "bank": "axis-bank", "slug": "demo-axis-forex-card", "name": "Axis Bank Forex Card (DEMO values)", "card_type": "forex", "network": null,
+      "notes": "Illustrative prepaid forex card with a low margin and a flat fee.",
+      "rules": [{"applies_to": "purchase", "markup_pct": "1.0", "markup_application": "separate_line", "fee_pct": "0", "fee_fixed_inr": "75", "gst_pct": "18", "limitations": "DEMO values. Prepaid card; reload and encashment fees are not modelled."}]
+    },
+    {
+      "bank": "axis-bank", "slug": "demo-axis-credit", "name": "Axis Bank Credit Card (DEMO values)", "card_type": "credit", "network": null,
+      "notes": "Illustrative credit card.",
+      "rules": [{"applies_to": "purchase", "markup_pct": "3.5", "fee_pct": "0", "fee_fixed_inr": "0", "gst_pct": "18", "limitations": "DEMO values."}]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "_comment": "Reference data. NOTHING in this file is marked 'verified': fee values below were taken from secondary web summaries of bank MITC/KFS pages and have NOT been checked against the official documents. Promote a rule to 'verified' only after matching it to an official bank document and setting last_verified_at + source_url. Demo/illustrative values live in demo_data.json.",
+  "currencies": [
+    {"code": "INR", "name": "Indian Rupee", "symbol": "₹", "decimals": 2, "is_major": true},
+    {"code": "USD", "name": "United States Dollar", "symbol": "$", "decimals": 2, "is_major": true},
+    {"code": "EUR", "name": "Euro", "symbol": "€", "decimals": 2, "is_major": true},
+    {"code": "GBP", "name": "British Pound", "symbol": "£", "decimals": 2, "is_major": true},
+    {"code": "JPY", "name": "Japanese Yen", "symbol": "¥", "decimals": 0, "is_major": true},
+    {"code": "AUD", "name": "Australian Dollar", "symbol": "A$", "decimals": 2, "is_major": true},
+    {"code": "CAD", "name": "Canadian Dollar", "symbol": "C$", "decimals": 2, "is_major": true},
+    {"code": "SGD", "name": "Singapore Dollar", "symbol": "S$", "decimals": 2, "is_major": true},
+    {"code": "CHF", "name": "Swiss Franc", "symbol": "CHF", "decimals": 2, "is_major": true},
+    {"code": "CNY", "name": "Chinese Yuan Renminbi", "symbol": "CN¥", "decimals": 2, "is_major": false},
+    {"code": "HKD", "name": "Hong Kong Dollar", "symbol": "HK$", "decimals": 2, "is_major": false},
+    {"code": "NZD", "name": "New Zealand Dollar", "symbol": "NZ$", "decimals": 2, "is_major": false},
+    {"code": "THB", "name": "Thai Baht", "symbol": "฿", "decimals": 2, "is_major": false}
+  ],
+  "data_sources": [
+    {"slug": "frankfurter", "name": "Frankfurter (central-bank reference rates)", "kind": "rate_provider", "url": "https://frankfurter.dev", "verification_status": "verified", "is_demo": false, "description": "Free reference-rate API backed by central-bank data such as the ECB. Verified reachable and parsed on 2026-12-16."},
+    {"slug": "exchangerate_api", "name": "ExchangeRate-API", "kind": "rate_provider", "url": "https://www.exchangerate-api.com", "verification_status": "unverified", "is_demo": false, "description": "Optional provider; requires EXCHANGERATE_API_KEY. Integration implemented but not exercised without a key."},
+    {"slug": "secondary-web-summaries-2026-12", "name": "Secondary web summaries of bank terms (Dec 2026)", "kind": "secondary", "url": null, "verification_status": "unverified", "is_demo": false, "description": "Search-engine summaries of bank MITC / Key Fact Statements. Not official documents; must be checked against the bank's own schedule of charges."},
+    {"slug": "forexlens-editorial", "name": "ForexLens educational notes", "kind": "editorial", "url": null, "verification_status": "unverified", "is_demo": false, "description": "General explanatory notes written for ForexLens. Not a bank or regulator document."},
+    {"slug": "demo-fee-data", "name": "DEMO fee dataset", "kind": "demo", "url": null, "verification_status": "demo", "is_demo": true, "description": "Illustrative values for exercising the product. NOT from any bank document."},
+    {"slug": "demo-rates", "name": "DEMO exchange rates", "kind": "demo", "url": null, "verification_status": "demo", "is_demo": true, "description": "Synthetic rates for offline development."}
+  ],
+  "banks": [
+    {"slug": "hdfc-bank", "name": "HDFC Bank", "website": "https://www.hdfc.bank.in"},
+    {"slug": "sbi-card", "name": "SBI Card", "website": "https://www.sbicard.com"},
+    {"slug": "icici-bank", "name": "ICICI Bank", "website": "https://www.icici.bank.in"},
+    {"slug": "axis-bank", "name": "Axis Bank", "website": "https://www.axis.bank.in"},
+    {"slug": "kotak-mahindra-bank", "name": "Kotak Mahindra Bank", "website": "https://www.kotak.bank.in"}
+  ],
+  "cards": [
+    {
+      "bank": "hdfc-bank", "slug": "hdfc-regalia-gold", "name": "HDFC Regalia Gold Credit Card", "card_type": "credit", "network": null,
+      "notes": "Rate reported for current Regalia Gold variants; older Regalia variants reportedly carried a higher markup.",
+      "rules": [{"applies_to": "purchase", "markup_pct": "2.0", "fee_pct": "0", "fee_fixed_inr": "0", "gst_pct": "18",
+        "limitations": "Applies to foreign-currency transactions. Dynamic Currency Conversion (paying in INR abroad) is charged separately and is not modelled.",
+        "source_reference": "Bank MITC (secondary summary; exact document not yet linked)", "source_url": "https://www.hdfc.bank.in"}]
+    },
+    {
+      "bank": "sbi-card", "slug": "sbi-card-elite", "name": "SBI Card ELITE", "card_type": "credit", "network": null,
+      "notes": null,
+      "rules": [{"applies_to": "purchase", "markup_pct": "1.99", "fee_pct": "0", "fee_fixed_inr": "0", "gst_pct": "18",
+        "limitations": "Preferential cross-currency markup reported for ELITE; standard SBI Card variants are higher.",
+        "source_reference": "SBI Card KFS/MITC (secondary summary; exact document not yet linked)", "source_url": "https://www.sbicard.com"}]
+    },
+    {
+      "bank": "sbi-card", "slug": "sbi-card-standard", "name": "SBI Card (standard tier)", "card_type": "credit", "network": null,
+      "notes": "Represents standard-tier SBI credit cards; individual variants can differ.",
+      "rules": [{"applies_to": "purchase", "markup_pct": "3.5", "fee_pct": "0", "fee_fixed_inr": "0", "gst_pct": "18",
+        "limitations": "Individual card variants may carry different cross-currency markups. Confirm for your exact card.",
+        "source_reference": "SBI Card KFS/MITC (secondary summary; exact document not yet linked)", "source_url": "https://www.sbicard.com"}]
+    },
+    {
+      "bank": "icici-bank", "slug": "icici-coral", "name": "ICICI Bank Coral Credit Card", "card_type": "credit", "network": null,
+      "joining_fee_inr": "500.00", "annual_fee_inr": "500.00",
+      "notes": "Joining/annual fee of INR 500 + GST reported in secondary summaries (waiver thresholds may apply).",
+      "rules": [{"applies_to": "purchase", "markup_pct": "3.5", "fee_pct": "0", "fee_fixed_inr": "0", "gst_pct": "18",
+        "limitations": "Standard ICICI credit-card markup reported for this variant.",
+        "source_reference": "ICICI Bank card charges (secondary summary; exact document not yet linked)", "source_url": "https://www.icici.bank.in"}]
+    },
+    {
+      "bank": "icici-bank", "slug": "icici-emeralde", "name": "ICICI Bank Emeralde Credit Card", "card_type": "credit", "network": null,
+      "joining_fee_inr": "12000.00", "annual_fee_inr": "12000.00",
+      "notes": "Joining/annual fee of INR 12,000 + GST reported in secondary summaries (waiver thresholds may apply).",
+      "rules": [{"applies_to": "purchase", "markup_pct": "2.0", "fee_pct": "0", "fee_fixed_inr": "0", "gst_pct": "18",
+        "limitations": "Premium-tier markup reported for Emeralde variants.",
+        "source_reference": "ICICI Bank card charges (secondary summary; exact document not yet linked)", "source_url": "https://www.icici.bank.in"}]
+    }
+  ],
+  "excluded_pending_verification": [
+    "Amazon Pay ICICI Credit Card: secondary sources conflict (1.99% vs 3.5%), so it is intentionally not seeded."
+  ]
+}

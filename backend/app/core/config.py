@@ -1,0 +1,67 @@
+"""Application settings, loaded from environment variables (see ../../.env.example)."""
+from functools import lru_cache
+
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    app_name: str = "ForexLens API"
+    environment: str = "development"  # development | test | production
+    api_prefix: str = "/api/v1"
+
+    # --- database / cache ---
+    database_url: str = "sqlite:///./forexlens_dev.db"
+    redis_url: str | None = None  # when unset/unreachable an in-process cache is used
+
+    # --- security ---
+    secret_key: str = "change-me-in-production"
+    access_token_expire_minutes: int = 60 * 8
+    jwt_algorithm: str = "HS256"
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    rate_limit_per_minute: int = 120  # general API limit per client
+    auth_rate_limit_per_minute: int = 10  # login/register limit per client
+
+    # --- exchange-rate providers ---
+    rate_provider: str = "frankfurter"  # frankfurter | exchangerate_api | demo
+    frankfurter_base_url: str = "https://api.frankfurter.dev/v1"
+    exchangerate_api_key: str | None = None
+    rate_cache_ttl_seconds: int = 900
+    rate_stale_after_hours: int = 72  # warn if reference data older than this
+    http_timeout_seconds: float = 8.0
+    # When live providers fail, fall back to labelled demo rates (never silently).
+    allow_demo_rate_fallback: bool = False
+
+    # --- AI provider ---
+    llm_provider: str = "none"  # none | gemini | openai
+    llm_model: str | None = None
+    gemini_api_key: str | None = None
+    openai_api_key: str | None = None
+    rag_top_k: int = 4
+
+    # --- seed ---
+    seed_on_startup: bool = True
+    fee_data_stale_after_days: int = 180
+
+    @field_validator("cors_origins")
+    @classmethod
+    def _strip(cls, v: str) -> str:
+        return v.strip()
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment.lower() == "production"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    s = Settings()
+    if s.is_production and s.secret_key == "change-me-in-production":
+        raise RuntimeError("SECRET_KEY must be set to a strong random value in production")
+    return s
