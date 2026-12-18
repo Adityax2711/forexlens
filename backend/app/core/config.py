@@ -1,8 +1,16 @@
 """Application settings, loaded from environment variables (see ../../.env.example)."""
+import os
 from functools import lru_cache
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _default_database_url() -> str:
+    # Vercel serverless filesystems are read-only outside /tmp; use /tmp until DATABASE_URL (Postgres) is configured.
+    if os.environ.get("VERCEL"):
+        return "sqlite:////tmp/forexlens.db"
+    return "sqlite:///./forexlens_dev.db"
 
 
 class Settings(BaseSettings):
@@ -13,7 +21,7 @@ class Settings(BaseSettings):
     api_prefix: str = "/api/v1"
 
     # --- database / cache ---
-    database_url: str = "sqlite:///./forexlens_dev.db"
+    database_url: str = _default_database_url()
     redis_url: str | None = None  # when unset/unreachable an in-process cache is used
 
     # --- security ---
