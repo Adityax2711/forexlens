@@ -12,6 +12,7 @@ import { LandingPage } from '@/pages/LandingPage'
 import { CalculatorPage } from '@/pages/CalculatorPage'
 import { ComparePage } from '@/pages/ComparePage'
 import { AssistantPage } from '@/pages/AssistantPage'
+import { HiddenFeePage } from '@/pages/HiddenFeePage'
 import { formatINR, formatPct } from '@/lib/utils'
 
 function renderWithProviders(ui: React.ReactElement, initialRoute = '/') {
@@ -318,6 +319,137 @@ describe('Phase 2 functional checks', () => {
       expect(screen.getByText('DEMO DATA')).toBeInTheDocument()
       expect(screen.getByText('₹75')).toBeInTheDocument()
       expect(screen.getByText('Not recorded')).toBeInTheDocument()
+    })
+  })
+})
+
+
+describe('HiddenFeePage (Phase 1)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    localStorage.clear()
+  })
+
+  it('prompts anonymous users to sign in', () => {
+    renderWithProviders(<HiddenFeePage />, '/hidden-fees')
+    expect(screen.getByText(/sign in to use hidden fee detection/i)).toBeInTheDocument()
+  })
+
+  it('analyzes a transaction and renders classified breakdown with unverified notice', async () => {
+    localStorage.setItem('forexlens_token', 'test-token')
+    vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
+      if (url.includes('/users/me')) {
+        return {
+          data: {
+            id: 1,
+            email: 'u@example.com',
+            full_name: 'Test User',
+            default_currency: 'USD',
+            preferred_bank_id: null,
+            preferred_card_id: null,
+            theme: 'dark',
+            notify_in_app: true,
+            created_at: '2026-12-10T00:00:00Z',
+          },
+        } as never
+      }
+      if (url.includes('/forex/currencies')) {
+        return {
+          data: [
+            { code: 'USD', name: 'US Dollar', symbol: '$', decimals: 2, is_major: true },
+            { code: 'INR', name: 'Indian Rupee', symbol: '₹', decimals: 2, is_major: true },
+          ],
+        } as never
+      }
+      return { data: [] } as never
+    })
+
+    vi.spyOn(api, 'post').mockResolvedValueOnce({
+      data: {
+        id: 42,
+        description: 'AWS Cloud Invoice',
+        bank_name: 'HDFC Bank',
+        card_type: 'credit',
+        foreign_currency: 'USD',
+        foreign_amount: '100',
+        transaction_date: '2026-12-10',
+        reference_exchange_rate: '85.00',
+        reference_rate_source: 'user_provided',
+        reference_rate_date: '2026-12-10',
+        bank_exchange_rate: '86.00',
+        actual_inr_debit: '8850.00',
+        reported_foreign_tx_fee_inr: '150.00',
+        reported_gst_inr: null,
+        reported_other_charges_inr: null,
+        fees_included_in_bank_rate: false,
+        reference_inr_amount: '8500.00',
+        bank_converted_inr: '8600.00',
+        exchange_rate_diff: '1.000000',
+        exchange_rate_diff_inr: '100.00',
+        identifiable_charges_inr: '250.00',
+        unexplained_difference_inr: '100.00',
+        total_additional_cost_inr: '350.00',
+        additional_cost_pct: '4.12',
+        effective_exchange_rate: '88.500000',
+        analysis_status: 'partial',
+        charges: [
+          {
+            category: 'currency_conversion_difference',
+            label: 'Currency conversion difference (bank rate vs reference rate)',
+            amount_inr: '100.00',
+            calculation_method: '(100 USD x 86) - (100 USD x 85)',
+            source: 'User-provided bank rate vs reference rate',
+            status: 'estimated',
+            note: null,
+          },
+          {
+            category: 'foreign_transaction_fee',
+            label: 'Foreign transaction / forex markup fee',
+            amount_inr: '150.00',
+            calculation_method: 'Directly entered from bank statement',
+            source: 'User-provided statement value',
+            status: 'user_provided',
+            note: null,
+          },
+          {
+            category: 'unexplained_difference',
+            label: 'Unexplained difference',
+            amount_inr: '100.00',
+            calculation_method: 'Actual INR debit - Reference INR - Identifiable charges',
+            source: 'Residual',
+            status: 'unexplained',
+            note: 'Additional cost detected, but its exact source could not be verified.',
+          },
+        ],
+        warnings: [],
+        assumptions: ['Reference INR equivalent is computed from the reference exchange rate you provided.'],
+        unverified_cost_notice: 'Additional cost detected, but its exact source could not be verified.',
+        explanation: {
+          summary: 'Your bank debited INR 8,850.00 for 100 USD.',
+          identified_charges: ['Foreign transaction / forex markup fee: INR 150.00 (User provided).'],
+          unexplained_note: 'Additional cost detected, but its exact source could not be verified.',
+          improvement_suggestions: ['Check if your statement lists a separate GST charge.'],
+        },
+        created_at: '2026-12-20T12:00:00Z',
+      },
+    } as never)
+
+    renderWithProviders(<HiddenFeePage />, '/hidden-fees')
+    const user = userEvent.setup()
+
+    await waitFor(() => expect(screen.getByLabelText(/transaction description/i)).toBeInTheDocument())
+    await user.type(screen.getByLabelText(/transaction description/i), 'AWS Cloud Invoice')
+    await user.type(screen.getByLabelText(/bank name/i), 'HDFC Bank')
+    await user.type(screen.getByLabelText(/foreign amount/i), '100')
+    await user.type(screen.getByLabelText(/actual inr debited/i), '8850')
+    await user.click(screen.getByRole('button', { name: /^analyze transaction$/i }))
+
+    await waitFor(() => {
+      expect(screen.getByText('AWS Cloud Invoice')).toBeInTheDocument()
+      expect(screen.getAllByText('Additional cost detected, but its exact source could not be verified.').length).toBeGreaterThan(0)
+      expect(screen.getByText('Estimated')).toBeInTheDocument()
+      expect(screen.getByText('User-provided')).toBeInTheDocument()
+      expect(screen.getByText('Unexplained')).toBeInTheDocument()
     })
   })
 })

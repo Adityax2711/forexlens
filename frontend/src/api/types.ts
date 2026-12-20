@@ -319,3 +319,84 @@ export interface ReportedTransaction {
   estimated_inr: string | null
   difference_inr: string | null
 }
+
+export type ChargeCategory =
+  | 'currency_conversion_difference'
+  | 'foreign_transaction_fee'
+  | 'gst'
+  | 'other_identifiable_charges'
+  | 'unexplained_difference'
+
+export type ChargeStatus = 'verified' | 'user_provided' | 'estimated' | 'unexplained'
+
+export type HiddenFeeStatus = 'complete' | 'partial' | 'unverified_difference' | 'incomplete_data'
+
+export interface DetectedCharge {
+  category: ChargeCategory
+  label: string
+  amount_inr: string
+  calculation_method: string
+  source: string
+  status: ChargeStatus
+  note: string | null
+}
+
+export interface HiddenFeeExplanation {
+  summary: string
+  identified_charges: string[]
+  unexplained_note: string | null
+  improvement_suggestions: string[]
+}
+
+export interface HiddenFeeAnalysis {
+  id: number
+  description: string
+  bank_name: string
+  card_type: 'debit' | 'credit'
+  foreign_currency: string
+  foreign_amount: string
+  transaction_date: string
+  reference_exchange_rate: string | null
+  reference_rate_source: string
+  reference_rate_date: string | null
+  bank_exchange_rate: string | null
+  actual_inr_debit: string
+  reported_foreign_tx_fee_inr: string | null
+  reported_gst_inr: string | null
+  reported_other_charges_inr: string | null
+  fees_included_in_bank_rate: boolean
+  reference_inr_amount: string | null
+  bank_converted_inr: string | null
+  exchange_rate_diff: string | null
+  exchange_rate_diff_inr: string | null
+  identifiable_charges_inr: string
+  unexplained_difference_inr: string | null
+  total_additional_cost_inr: string | null
+  additional_cost_pct: string | null
+  effective_exchange_rate: string
+  analysis_status: HiddenFeeStatus
+  charges: DetectedCharge[]
+  warnings: string[]
+  assumptions: string[]
+  unverified_cost_notice: string | null
+  explanation: HiddenFeeExplanation
+  created_at: string
+}
+
+export interface HiddenFeeHistoryItem {
+  id: number
+  description: string
+  bank_name: string
+  card_type: string
+  foreign_currency: string
+  foreign_amount: string
+  transaction_date: string
+  actual_inr_debit: string
+  reference_inr_amount: string | null
+  identifiable_charges_inr: string
+  unexplained_difference_inr: string | null
+  total_additional_cost_inr: string | null
+  effective_exchange_rate: string
+  analysis_status: HiddenFeeStatus
+  created_at: string
+}

@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api.routes import assistant_tracker, auth, cards, forex
+from app.api.routes import assistant_tracker, auth, cards, forex, hidden_fees
 from app.core.cache import get_cache
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
@@ -80,7 +80,14 @@ def create_app() -> FastAPI:
         )
 
     api = APIRouter(prefix=settings.api_prefix)
-    for r in (auth.router, forex.router, cards.router, assistant_tracker.assistant, assistant_tracker.tracker):
+    for r in (
+        auth.router,
+        forex.router,
+        cards.router,
+        hidden_fees.router,
+        assistant_tracker.assistant,
+        assistant_tracker.tracker,
+    ):
         api.include_router(r)
 
     @api.get("/health", tags=["system"], summary="Liveness and dependency status")

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Calculator, CreditCard, MessageSquare, Moon, ShieldCheck, Sun, TrendingUp } from 'lucide-react'
+import { Calculator, CreditCard, MessageSquare, Moon, ScanSearch, ShieldCheck, Sun, TrendingUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useTheme } from '@/context/ThemeContext'
@@ -13,6 +13,14 @@ const modules = [
       'Estimate final INR cost before paying. Separates reference rate, bank markup, foreign transaction fees, and GST without double counting.',
     to: '/calculator',
     cta: 'Open calculator',
+  },
+  {
+    icon: ScanSearch,
+    title: 'Hidden Fee Detection',
+    description:
+      'Audit past international card statements by comparing your actual INR debit against reference rates to isolate conversion spreads, fees, GST, and unexplained charges.',
+    to: '/hidden-fees',
+    cta: 'Analyze a transaction',
   },
   {
     icon: CreditCard,

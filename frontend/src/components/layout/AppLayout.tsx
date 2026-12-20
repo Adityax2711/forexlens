@@ -10,6 +10,7 @@ import {
   Menu,
   MessageSquare,
   Moon,
+  ScanSearch,
   Settings,
   Sun,
   TrendingUp,
@@ -25,6 +26,7 @@ import { cn } from '@/lib/utils'
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/calculator', label: 'Cost Calculator', icon: Calculator },
+  { to: '/hidden-fees', label: 'Hidden Fee Detection', icon: ScanSearch },
   { to: '/compare', label: 'Card Comparison', icon: CreditCard },
   { to: '/assistant', label: 'AI Assistant', icon: MessageSquare },
   { to: '/tracker', label: 'Rate & Fee Tracker', icon: TrendingUp },

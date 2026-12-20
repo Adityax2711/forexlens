@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Calculator, CreditCard, MessageSquare, RefreshCw, TrendingUp } from 'lucide-react'
+import { Calculator, CreditCard, MessageSquare, RefreshCw, ScanSearch, TrendingUp } from 'lucide-react'
 import { api, extractErrorMessage } from '@/api/client'
 import type { CalculationSummary, FeesResponse, RatesResponse, WatchlistItem } from '@/api/types'
 import { useAuth } from '@/context/AuthContext'
@@ -55,6 +55,12 @@ export function DashboardPage() {
             <Button size="sm">
               <Calculator className="h-4 w-4" />
               New calculation
+            </Button>
+          </Link>
+          <Link to="/hidden-fees">
+            <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white">
+              <ScanSearch className="h-4 w-4" />
+              Hidden fee detection
             </Button>
           </Link>
           <Link to="/compare">

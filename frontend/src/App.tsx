@@ -11,6 +11,7 @@ import { ComparePage } from '@/pages/ComparePage'
 import { AssistantPage } from '@/pages/AssistantPage'
 import { TrackerPage } from '@/pages/TrackerPage'
 import { ProfilePage } from '@/pages/ProfilePage'
+import { HiddenFeePage } from '@/pages/HiddenFeePage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -35,6 +36,8 @@ export function App() {
               <Route element={<AppLayout />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/calculator" element={<CalculatorPage />} />
+                <Route path="/hidden-fees" element={<HiddenFeePage />} />
+                <Route path="/hidden-fees/:id" element={<HiddenFeePage />} />
                 <Route path="/compare" element={<ComparePage />} />
                 <Route path="/assistant" element={<AssistantPage />} />
                 <Route path="/tracker" element={<TrackerPage />} />
