@@ -21,6 +21,23 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+export const UNAUTHORIZED_EVENT = 'forexlens:unauthorized'
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      const url = error.config?.url || ''
+      const isAuthEndpoint = url.includes('/auth/login') || url.includes('/auth/register')
+      if (!isAuthEndpoint && localStorage.getItem(TOKEN_KEY)) {
+        localStorage.removeItem(TOKEN_KEY)
+        window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
+      }
+    }
+    return Promise.reject(error)
+  },
+)
+
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY)
 }

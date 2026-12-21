@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI, Request
@@ -25,7 +26,8 @@ logging.basicConfig(level=logging.INFO)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
-    if dbsession.engine.dialect.name == "sqlite":  # dev/test convenience; Postgres uses Alembic migrations
+    if dbsession.engine.dialect.name == "sqlite" or os.environ.get("VERCEL"):
+        # Dev/test and Vercel serverless convenience (idempotent checkfirst=True); Docker uses Alembic migrations.
         import app.models  # noqa: F401
 
         dbsession.Base.metadata.create_all(dbsession.engine)

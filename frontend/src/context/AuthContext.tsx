@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import { api, getStoredToken, setStoredToken } from '@/api/client'
+import { api, getStoredToken, setStoredToken, UNAUTHORIZED_EVENT } from '@/api/client'
 import type { TokenOut, User } from '@/api/types'
 
 interface AuthCtx {
@@ -38,6 +38,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     void refreshUser()
   }, [refreshUser])
+
+  useEffect(() => {
+    const onUnauthorized = () => {
+      setStoredToken(null)
+      setUser(null)
+    }
+    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
+  }, [])
 
   const login = async (email: string, password: string) => {
     const { data } = await api.post<TokenOut>('/auth/login', { email, password })

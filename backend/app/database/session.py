@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from datetime import datetime, timezone
+import os
 
 from sqlalchemy import DateTime, create_engine
 from sqlalchemy.engine import Engine
@@ -46,6 +47,10 @@ def make_engine(url: str | None = None) -> Engine:
             from sqlalchemy.pool import StaticPool
 
             kwargs["poolclass"] = StaticPool
+    elif os.environ.get("VERCEL"):
+        from sqlalchemy.pool import NullPool
+
+        kwargs["poolclass"] = NullPool
     return create_engine(url, **kwargs)
 
 
