@@ -7,10 +7,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 def _default_database_url() -> str:
-    # Support Vercel/Neon POSTGRES_URL automatically when DATABASE_URL is not set.
-    pg = os.environ.get("POSTGRES_URL") or os.environ.get("POSTGRES_PRISMA_URL")
-    if pg:
-        return pg
+    # Support common Vercel/Neon Postgres env vars automatically when DATABASE_URL is unset/blank.
+    for key in ("POSTGRES_URL", "POSTGRES_PRISMA_URL", "POSTGRES_URL_NON_POOLING", "NEON_DATABASE_URL"):
+        val = os.environ.get(key, "").strip()
+        if val:
+            return val
     # Vercel serverless filesystems are read-only outside /tmp; use /tmp until Postgres is configured.
     if os.environ.get("VERCEL"):
         return "sqlite:////tmp/forexlens.db"
@@ -60,7 +61,7 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def _normalize_db_url(cls, v: str) -> str:
-        url = v.strip()
+        url = (v or "").strip() or _default_database_url()
         # Normalize standard Postgres URLs from Neon/Supabase/Vercel to SQLAlchemy's psycopg v3 driver.
         if url.startswith("postgres://"):
             return "postgresql+psycopg://" + url[len("postgres://") :]

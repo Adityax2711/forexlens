@@ -106,6 +106,7 @@ def create_app() -> FastAPI:
         return {
             "status": "ok" if db_ok else "degraded",
             "database": "up" if db_ok else "down",
+            "database_dialect": dbsession.engine.dialect.name,
             "cache": get_cache().backend,
             "rate_provider": get_rate_provider().name,
             "assistant_mode": "llm:" + _llm().name if _llm() else "retrieval-only",
