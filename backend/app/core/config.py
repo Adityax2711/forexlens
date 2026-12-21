@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     redis_url: str | None = None  # when unset/unreachable an in-process cache is used
 
     # --- security ---
+    require_auth: bool = False  # False = open workspace mode (no sign-in required)
     secret_key: str = "change-me-in-production"
     access_token_expire_minutes: int = 60 * 8
     jwt_algorithm: str = "HS256"

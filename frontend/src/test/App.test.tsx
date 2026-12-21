@@ -200,9 +200,13 @@ describe('ComparePage', () => {
 })
 
 describe('AssistantPage', () => {
-  it('prompts anonymous users to sign in', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('opens directly without requiring sign in and shows starter prompts', () => {
+    vi.spyOn(api, 'get').mockResolvedValue({ data: [] } as never)
     renderWithProviders(<AssistantPage />, '/assistant')
-    expect(screen.getByText(/sign in to use the ai forex assistant/i)).toBeInTheDocument()
+    expect(screen.getByText(/ai forex financial assistant/i)).toBeInTheDocument()
+    expect(screen.getByText(/explain forex markup\./i)).toBeInTheDocument()
   })
 })
 
@@ -330,9 +334,10 @@ describe('HiddenFeePage (Phase 1)', () => {
     localStorage.clear()
   })
 
-  it('prompts anonymous users to sign in', () => {
+  it('opens directly without requiring sign in', () => {
+    vi.spyOn(api, 'get').mockResolvedValue({ data: [] } as never)
     renderWithProviders(<HiddenFeePage />, '/hidden-fees')
-    expect(screen.getByText(/sign in to use hidden fee detection/i)).toBeInTheDocument()
+    expect(screen.getByText(/manual transaction entry/i)).toBeInTheDocument()
   })
 
   it('analyzes a transaction and renders classified breakdown with unverified notice', async () => {

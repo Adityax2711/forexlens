@@ -58,12 +58,10 @@ export function ProfilePage() {
   const reportedQ = useQuery({
     queryKey: ['reported-transactions'],
     queryFn: async () => (await api.get<ReportedTransaction[]>('/forex/transactions')).data,
-    enabled: Boolean(user),
   })
   const watchlistQ = useQuery({
     queryKey: ['watchlist'],
     queryFn: async () => (await api.get<WatchlistItem[]>('/watchlist')).data,
-    enabled: Boolean(user),
   })
 
   const deleteWatchMutation = useMutation({
@@ -111,41 +109,20 @@ export function ProfilePage() {
     },
   })
 
-  if (!user) {
-    return (
-      <div className="max-w-lg mx-auto py-12">
-        <Card>
-          <CardHeader>
-            <CardTitle>Sign in to manage profile & settings</CardTitle>
-            <CardDescription>Save your default currency, preferred bank/card, and notification settings.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex gap-3">
-            <Link to="/login">
-              <Button>Sign in</Button>
-            </Link>
-            <Link to="/register">
-              <Button variant="outline">Create account</Button>
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
-    )
-  }
-
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Profile & Settings</h1>
         <p className="text-sm text-muted-foreground mt-0.5">
-          Manage your account preferences and log actual settled transactions to compare against estimates.
+          Manage your workspace preferences and log actual settled transactions to compare against estimates.
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2 items-start">
         <Card>
           <CardHeader>
-            <CardTitle>Account preferences</CardTitle>
-            <CardDescription>{user.email}</CardDescription>
+            <CardTitle>Workspace preferences</CardTitle>
+            <CardDescription>Customize your default currency, bank, card, and appearance.</CardDescription>
           </CardHeader>
           <CardContent>
             <form

@@ -42,19 +42,17 @@ export function AssistantPage() {
   const convosQ = useQuery({
     queryKey: ['assistant-conversations'],
     queryFn: async () => (await api.get<ConversationSummary[]>('/assistant/conversations')).data,
-    enabled: Boolean(user),
   })
 
   const calcsQ = useQuery({
     queryKey: ['recent-calculations-assistant'],
     queryFn: async () => (await api.get<CalculationSummary[]>('/forex/calculations?limit=10')).data,
-    enabled: Boolean(user),
   })
 
   const messagesQ = useQuery({
     queryKey: ['assistant-messages', activeConvId],
     queryFn: async () => (await api.get<ChatMessage[]>(`/assistant/conversations/${activeConvId}/messages`)).data,
-    enabled: Boolean(user && activeConvId),
+    enabled: Boolean(activeConvId),
   })
 
   useEffect(() => {
@@ -115,29 +113,6 @@ export function AssistantPage() {
   const startNew = () => {
     setActiveConvId(null)
     setLocalMessages([])
-  }
-
-  if (!user) {
-    return (
-      <div className="max-w-lg mx-auto py-12">
-        <Card>
-          <CardHeader>
-            <CardTitle>Sign in to use the AI Forex Assistant</CardTitle>
-            <CardDescription>
-              Ask grounded questions about forex markups, GST, card fee schedules, and your saved calculations.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex gap-3">
-            <Link to="/login">
-              <Button>Sign in</Button>
-            </Link>
-            <Link to="/register">
-              <Button variant="outline">Create account</Button>
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
-    )
   }
 
   return (

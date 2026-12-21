@@ -3,7 +3,6 @@ import { Calculator, CreditCard, MessageSquare, Moon, ScanSearch, ShieldCheck, S
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useTheme } from '@/context/ThemeContext'
-import { useAuth } from '@/context/AuthContext'
 
 const modules = [
   {
@@ -50,7 +49,6 @@ const modules = [
 
 export function LandingPage() {
   const { resolved, toggle } = useTheme()
-  const { user } = useAuth()
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -67,22 +65,9 @@ export function LandingPage() {
             <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle theme">
               {resolved === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
-            {user ? (
-              <Link to="/dashboard">
-                <Button size="sm">Open dashboard</Button>
-              </Link>
-            ) : (
-              <>
-                <Link to="/login">
-                  <Button variant="ghost" size="sm">
-                    Sign in
-                  </Button>
-                </Link>
-                <Link to="/register">
-                  <Button size="sm">Create account</Button>
-                </Link>
-              </>
-            )}
+            <Link to="/dashboard">
+              <Button size="sm">Open dashboard</Button>
+            </Link>
           </div>
         </div>
       </header>
@@ -151,8 +136,8 @@ export function LandingPage() {
                 </p>
               </div>
             </div>
-            <Link to="/register">
-              <Button variant="secondary">Get started free</Button>
+            <Link to="/dashboard">
+              <Button variant="secondary">Launch dashboard</Button>
             </Link>
           </div>
         </section>

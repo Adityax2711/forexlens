@@ -1,12 +1,11 @@
 import React, { useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Bell,
   Calculator,
   CreditCard,
   LayoutDashboard,
-  LogOut,
   Menu,
   MessageSquare,
   Moon,
@@ -34,9 +33,8 @@ const navItems = [
 ]
 
 export function AppLayout() {
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
   const { resolved, toggle } = useTheme()
-  const navigate = useNavigate()
   const qc = useQueryClient()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
@@ -44,7 +42,6 @@ export function AppLayout() {
   const { data: notifications = [] } = useQuery({
     queryKey: ['notifications'],
     queryFn: async () => (await api.get<NotificationItem[]>('/notifications')).data,
-    enabled: Boolean(user),
     staleTime: 60_000,
   })
 
@@ -53,12 +50,6 @@ export function AppLayout() {
   const markAllRead = async () => {
     await api.post('/notifications/read-all')
     await qc.invalidateQueries({ queryKey: ['notifications'] })
-  }
-
-  const handleLogout = () => {
-    logout()
-    qc.clear()
-    navigate('/login')
   }
 
   const sidebarContent = (
@@ -101,27 +92,11 @@ export function AppLayout() {
         ))}
       </nav>
 
-      <div className="border-t border-border p-4 space-y-3">
-        {user ? (
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-foreground">{user.full_name}</p>
-              <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-            </div>
-            <Button variant="ghost" size="icon" onClick={handleLogout} title="Sign out" aria-label="Sign out">
-              <LogOut className="h-4 w-4" />
-            </Button>
-          </div>
-        ) : (
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" className="flex-1" onClick={() => navigate('/login')}>
-              Sign in
-            </Button>
-            <Button size="sm" className="flex-1" onClick={() => navigate('/register')}>
-              Register
-            </Button>
-          </div>
-        )}
+      <div className="border-t border-border p-4">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium text-foreground">{user.full_name}</p>
+          <p className="truncate text-xs text-muted-foreground">Open workspace</p>
+        </div>
       </div>
     </div>
   )

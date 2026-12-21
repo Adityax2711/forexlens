@@ -42,7 +42,16 @@ def test_weak_or_invalid_registration_rejected(client):
         assert r.json()["error"]["code"] == "validation_error"
 
 
-def test_protected_routes_require_token(client):
+def test_open_workspace_mode_and_optional_strict_auth(client, monkeypatch):
+    from app.core.config import get_settings
+
+    # Default open mode: workspace routes work without a token
+    assert client.get(f"{API}/users/me").status_code == 200
+    assert client.get(f"{API}/watchlist").status_code == 200
+    assert client.get(f"{API}/forex/calculations").status_code == 200
+
+    # Strict mode when REQUIRE_AUTH=true
+    monkeypatch.setattr(get_settings(), "require_auth", True)
     for method, path in (("get", "/users/me"), ("get", "/watchlist"), ("post", "/assistant/chat"),
                          ("get", "/forex/calculations"), ("get", "/notifications")):
         r = getattr(client, method)(f"{API}{path}")

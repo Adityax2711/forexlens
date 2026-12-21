@@ -4,7 +4,6 @@ import { ThemeProvider } from '@/context/ThemeContext'
 import { AuthProvider } from '@/context/AuthContext'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { LandingPage } from '@/pages/LandingPage'
-import { LoginPage, RegisterPage } from '@/pages/AuthPages'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { CalculatorPage } from '@/pages/CalculatorPage'
 import { ComparePage } from '@/pages/ComparePage'
@@ -30,8 +29,8 @@ export function App() {
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<LandingPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/login" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/register" element={<Navigate to="/dashboard" replace />} />
 
               <Route element={<AppLayout />}>
                 <Route path="/dashboard" element={<DashboardPage />} />

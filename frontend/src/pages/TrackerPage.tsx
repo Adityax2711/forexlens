@@ -60,7 +60,6 @@ export function TrackerPage() {
   const watchlistQ = useQuery({
     queryKey: ['watchlist'],
     queryFn: async () => (await api.get<WatchlistItem[]>('/watchlist')).data,
-    enabled: Boolean(user),
   })
 
   const addWatchMutation = useMutation({
@@ -271,15 +270,6 @@ export function TrackerPage() {
             <CardDescription>Get in-app notifications when a reference rate crosses your thresholds.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {!user ? (
-              <p className="text-sm text-muted-foreground">
-                <Link to="/login" className="text-[var(--accent-blue)] hover:underline">
-                  Sign in
-                </Link>{' '}
-                to create a currency watchlist and rate threshold alerts.
-              </p>
-            ) : (
-              <>
                 <form onSubmit={handleAddWatch} className="space-y-3 border-b border-border pb-4">
                   <div className="grid grid-cols-3 gap-2">
                     <div>
@@ -409,8 +399,6 @@ export function TrackerPage() {
                     ))
                   )}
                 </div>
-              </>
-            )}
           </CardContent>
         </Card>
       </div>

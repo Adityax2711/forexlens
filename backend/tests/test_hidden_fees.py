@@ -307,9 +307,11 @@ def test_hidden_fee_api_auto_fetches_reference_rate_and_handles_offline_provider
     assert ob["analysis_status"] == "incomplete_data"
 
 
-def test_hidden_fee_api_requires_auth_and_validates_inputs(client, user_headers):
-    assert client.get(f"{API}/history").status_code == 401
-    assert client.post(f"{API}/analyze", json={}).status_code == 401
+def test_hidden_fee_api_open_mode_and_validates_inputs(client, user_headers, monkeypatch):
+    from app.core.config import get_settings
+
+    # Open mode works without a token
+    assert client.get(f"{API}/history").status_code == 200
 
     bad_cases = [
         {"description": "x", "bank_name": "HDFC", "card_type": "credit", "foreign_currency": "INR",
@@ -321,3 +323,8 @@ def test_hidden_fee_api_requires_auth_and_validates_inputs(client, user_headers)
     ]
     for body in bad_cases:
         assert client.post(f"{API}/analyze", headers=user_headers, json=body).status_code == 422, body
+
+    # Strict mode rejects missing token
+    monkeypatch.setattr(get_settings(), "require_auth", True)
+    assert client.get(f"{API}/history").status_code == 401
+    assert client.post(f"{API}/analyze", json={}).status_code == 401

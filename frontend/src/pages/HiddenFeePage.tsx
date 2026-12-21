@@ -67,13 +67,12 @@ export function HiddenFeePage() {
   const historyQ = useQuery({
     queryKey: ['hidden-fee-history'],
     queryFn: async () => (await api.get<HiddenFeeHistoryItem[]>('/hidden-fees/history')).data,
-    enabled: Boolean(user),
   })
 
   const singleReportQ = useQuery({
     queryKey: ['hidden-fee-report', id],
     queryFn: async () => (await api.get<HiddenFeeAnalysis>(`/hidden-fees/${id}`)).data,
-    enabled: Boolean(user && id),
+    enabled: Boolean(id),
   })
 
   const analyzeMutation = useMutation({
@@ -165,30 +164,6 @@ export function HiddenFeePage() {
       { code: 'GBP', name: 'British Pound' },
     ]
   ).filter((c) => c.code !== 'INR')
-
-  if (!user) {
-    return (
-      <div className="max-w-lg mx-auto py-12">
-        <Card>
-          <CardHeader>
-            <CardTitle>Sign in to use Hidden Fee Detection</CardTitle>
-            <CardDescription>
-              Analyze international card transactions, detect unexplained extra costs, and maintain a private history of
-              your reports.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex gap-3">
-            <Link to="/login">
-              <Button>Sign in</Button>
-            </Link>
-            <Link to="/register">
-              <Button variant="outline">Create account</Button>
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
-    )
-  }
 
   // Individual saved report view (/hidden-fees/:id)
   if (id) {

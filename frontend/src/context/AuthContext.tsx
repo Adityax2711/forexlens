@@ -1,35 +1,39 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import { api, getStoredToken, setStoredToken, UNAUTHORIZED_EVENT } from '@/api/client'
-import type { TokenOut, User } from '@/api/types'
+import { api, setStoredToken } from '@/api/client'
+import type { User } from '@/api/types'
 
 interface AuthCtx {
-  user: User | null
+  user: User
   loading: boolean
-  login: (email: string, password: string) => Promise<void>
-  register: (fullName: string, email: string, password: string) => Promise<void>
-  logout: () => void
   refreshUser: () => Promise<void>
+}
+
+const DEFAULT_USER: User = {
+  id: 0,
+  email: 'workspace@forexlens.app',
+  full_name: 'ForexLens User',
+  default_currency: 'USD',
+  preferred_bank_id: null,
+  preferred_card_id: null,
+  theme: 'system',
+  notify_in_app: true,
+  created_at: new Date().toISOString(),
 }
 
 const AuthContext = createContext<AuthCtx | null>(null)
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState<boolean>(() => Boolean(getStoredToken()))
+  const [user, setUser] = useState<User>(DEFAULT_USER)
+  const [loading, setLoading] = useState<boolean>(true)
 
   const refreshUser = useCallback(async () => {
-    const token = getStoredToken()
-    if (!token) {
-      setUser(null)
-      setLoading(false)
-      return
-    }
     try {
+      // Clear any stale legacy JWT so open workspace mode is used cleanly.
+      setStoredToken(null)
       const { data } = await api.get<User>('/users/me')
       setUser(data)
     } catch {
-      setStoredToken(null)
-      setUser(null)
+      setUser(DEFAULT_USER)
     } finally {
       setLoading(false)
     }
@@ -39,41 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     void refreshUser()
   }, [refreshUser])
 
-  useEffect(() => {
-    const onUnauthorized = () => {
-      setStoredToken(null)
-      setUser(null)
-    }
-    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
-    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
-  }, [])
-
-  const login = async (email: string, password: string) => {
-    const { data } = await api.post<TokenOut>('/auth/login', { email, password })
-    setStoredToken(data.access_token)
-    setUser(data.user)
-  }
-
-  const register = async (fullName: string, email: string, password: string) => {
-    const { data } = await api.post<TokenOut>('/auth/register', {
-      full_name: fullName,
-      email,
-      password,
-    })
-    setStoredToken(data.access_token)
-    setUser(data.user)
-  }
-
-  const logout = () => {
-    setStoredToken(null)
-    setUser(null)
-  }
-
-  return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, refreshUser }}>
-      {children}
-    </AuthContext.Provider>
-  )
+  return <AuthContext.Provider value={{ user, loading, refreshUser }}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {

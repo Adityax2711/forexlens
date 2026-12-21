@@ -23,13 +23,11 @@ export function DashboardPage() {
   const calcsQ = useQuery({
     queryKey: ['recent-calculations'],
     queryFn: async () => (await api.get<CalculationSummary[]>('/forex/calculations?limit=5')).data,
-    enabled: Boolean(user),
   })
 
   const watchlistQ = useQuery({
     queryKey: ['watchlist'],
     queryFn: async () => (await api.get<WatchlistItem[]>('/watchlist')).data,
-    enabled: Boolean(user),
   })
 
   const feesQ = useQuery({
@@ -169,14 +167,7 @@ export function DashboardPage() {
             </Link>
           </CardHeader>
           <CardContent>
-            {!user ? (
-              <p className="text-sm text-muted-foreground">
-                <Link to="/login" className="text-[var(--accent-blue)] hover:underline">
-                  Sign in
-                </Link>{' '}
-                to automatically save and revisit your calculations.
-              </p>
-            ) : calcsQ.isLoading ? (
+            {calcsQ.isLoading ? (
               <div className="h-24 rounded bg-muted animate-pulse" />
             ) : calcsQ.isError ? (
               <Alert tone="error">
@@ -222,14 +213,7 @@ export function DashboardPage() {
             </Link>
           </CardHeader>
           <CardContent>
-            {!user ? (
-              <p className="text-sm text-muted-foreground">
-                <Link to="/login" className="text-[var(--accent-blue)] hover:underline">
-                  Sign in
-                </Link>{' '}
-                to track favourite currency pairs and set threshold alerts.
-              </p>
-            ) : watchlistQ.isLoading ? (
+            {watchlistQ.isLoading ? (
               <div className="h-24 rounded bg-muted animate-pulse" />
             ) : watchlistQ.isError ? (
               <Alert tone="error">{extractErrorMessage(watchlistQ.error, 'Could not load watchlist.')}</Alert>
