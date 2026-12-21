@@ -32,8 +32,14 @@ async def lifespan(app: FastAPI):
 
         dbsession.Base.metadata.create_all(dbsession.engine)
     if settings.seed_on_startup:
+        from sqlalchemy.exc import IntegrityError
+
         with dbsession.SessionLocal() as db:
-            seed_all(db)
+            try:
+                seed_all(db)
+            except IntegrityError:
+                db.rollback()
+                log.info("Concurrent startup seed detected; skipping duplicate seed.")
     log.info("ForexLens API ready (cache=%s, rates=%s)", get_cache().backend, settings.rate_provider)
     yield
 

@@ -62,6 +62,7 @@ export function extractErrorMessage(err: unknown, fallback = 'Request failed. Pl
     if (data?.error?.message) return data.error.message
     if (err.code === 'ECONNABORTED') return 'Request timed out. Please try again.'
     if (!err.response) return 'Could not reach the ForexLens server.'
+    return `${fallback} (HTTP ${err.response.status})`
   }
   if (err instanceof Error && err.message) return err.message
   return fallback

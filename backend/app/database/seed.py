@@ -31,7 +31,14 @@ def _dec(v) -> Decimal | None:
     return None if v is None else Decimal(str(v))
 
 
-def seed_all(db: Session) -> None:
+def seed_all(db: Session, force: bool = False) -> None:
+    if not force:
+        # Fast path for serverless cold starts: skip full re-seed when already populated.
+        has_cards = db.scalar(select(Card.id).limit(1))
+        has_docs = db.scalar(select(FinancialDocument.id).limit(1))
+        if has_cards and has_docs:
+            return
+
     ref = json.loads((DATA_DIR / "reference_data.json").read_text(encoding="utf-8"))
     demo = json.loads((DATA_DIR / "demo_data.json").read_text(encoding="utf-8"))
 
