@@ -18,6 +18,12 @@ def _default_database_url() -> str:
     return "sqlite:///./forexlens_dev.db"
 
 
+def _default_upload_dir() -> str:
+    if os.environ.get("VERCEL"):
+        return "/tmp/forexlens_uploads"
+    return "./uploads"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
@@ -58,6 +64,12 @@ class Settings(BaseSettings):
     # --- seed ---
     seed_on_startup: bool = True
     fee_data_stale_after_days: int = 180
+
+    # --- document intelligence (Phase 2) ---
+    upload_dir: str = _default_upload_dir()
+    max_upload_size_bytes: int = 10 * 1024 * 1024  # 10 MB
+    document_retention_days: int = 7
+    ocr_tesseract_cmd: str | None = None
 
     @field_validator("database_url")
     @classmethod

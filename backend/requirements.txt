@@ -10,5 +10,10 @@ redis>=5.0
 httpx>=0.27
 argon2-cffi>=23.1
 pyjwt>=2.9
+python-multipart>=0.0.9
+pymupdf>=1.24
+Pillow>=10.4
+pytesseract>=0.3.13
+pandas>=2.2
 # --- test / dev ---
 pytest>=8.3

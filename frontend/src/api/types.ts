@@ -400,3 +400,77 @@ export interface HiddenFeeHistoryItem {
   analysis_status: HiddenFeeStatus
   created_at: string
 }
+
+export type ExtractedFieldStatus = 'high_confidence' | 'needs_review' | 'missing' | 'invalid'
+
+export interface ExtractedFieldMeta {
+  value: string | null
+  raw_text: string | null
+  confidence: number | null
+  status: ExtractedFieldStatus
+  source: string
+}
+
+export interface StageEvent {
+  stage: string
+  timestamp: string
+  detail: string | null
+}
+
+export interface DocumentSummary {
+  id: number
+  original_filename: string
+  file_type: 'pdf' | 'jpg' | 'png' | 'csv'
+  file_size_bytes: number
+  processing_status: string
+  extraction_method: string | null
+  transaction_count: number
+  error_message: string | null
+  uploaded_at: string
+  extracted_at: string | null
+}
+
+export interface DocumentStatus {
+  id: number
+  original_filename: string
+  file_type: 'pdf' | 'jpg' | 'png' | 'csv'
+  file_size_bytes: number
+  processing_status: string
+  extraction_method: string | null
+  stage_history: StageEvent[]
+  csv_columns: { headers: string[]; mapping: Record<string, string | null> } | null
+  warnings: string[]
+  transaction_count: number
+  error_message: string | null
+  uploaded_at: string
+  extracted_at: string | null
+}
+
+export interface ExtractedTransaction {
+  id: number
+  document_id: number
+  row_index: number
+  description: string | null
+  transaction_date: string | null
+  bank_name: string | null
+  card_type: 'debit' | 'credit' | null
+  foreign_currency: string | null
+  foreign_amount: string | null
+  actual_inr_debit: string | null
+  bank_exchange_rate: string | null
+  reference_exchange_rate: string | null
+  foreign_tx_fee_inr: string | null
+  gst_inr: string | null
+  other_charges_inr: string | null
+  fees_included_in_bank_rate: boolean
+  field_metadata: Record<string, ExtractedFieldMeta>
+  overall_status: ExtractedFieldStatus
+  validation_warnings: string[]
+  is_duplicate: boolean
+  duplicate_of_id: number | null
+  user_corrections: Record<string, { before: string | null; after: string | null }> | null
+  is_confirmed: boolean
+  linked_analysis_id: number | null
+  created_at: string
+  updated_at: string
+}

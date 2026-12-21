@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Eye, HelpCircle, History, ScanSearch, Trash2 } from 'lucide-react'
+import { ArrowLeft, Eye, FileUp, HelpCircle, History, ScanSearch, Trash2 } from 'lucide-react'
 import { api, extractErrorMessage } from '@/api/client'
 import type { Currency, HiddenFeeAnalysis, HiddenFeeHistoryItem } from '@/api/types'
 import { useAuth } from '@/context/AuthContext'
@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input, Label, Select } from '@/components/ui/input'
 import { Alert } from '@/components/ui/alert'
 import { AnalysisReportView, AnalysisStatusBadge } from '@/components/hidden-fees/AnalysisReportView'
+import { DocumentUploadPanel } from '@/components/hidden-fees/DocumentUploadPanel'
 import { formatINR, formatNumber } from '@/lib/utils'
 
 const COMMON_INDIAN_BANKS = [
@@ -39,7 +40,7 @@ export function HiddenFeePage() {
   const navigate = useNavigate()
   const qc = useQueryClient()
 
-  const [activeTab, setActiveTab] = useState<'analyze' | 'history'>('analyze')
+  const [activeTab, setActiveTab] = useState<'analyze' | 'upload' | 'history'>('analyze')
 
   // Form fields (all 12 required inputs + double-count guard)
   const [description, setDescription] = useState('')
@@ -243,6 +244,20 @@ export function HiddenFeePage() {
           <button
             type="button"
             role="tab"
+            aria-selected={activeTab === 'upload'}
+            onClick={() => setActiveTab('upload')}
+            className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
+              activeTab === 'upload'
+                ? 'bg-emerald-600 text-white'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            <FileUp className="h-4 w-4" />
+            Upload Document
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={activeTab === 'history'}
             onClick={() => setActiveTab('history')}
             className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
@@ -257,7 +272,15 @@ export function HiddenFeePage() {
         </div>
       </div>
 
-      {activeTab === 'analyze' ? (
+      {activeTab === 'upload' ? (
+        <DocumentUploadPanel
+          currencies={currenciesQ.data ?? []}
+          onAnalysisConfirmed={(report) => {
+            setLatestResult(report)
+            setActiveTab('analyze')
+          }}
+        />
+      ) : activeTab === 'analyze' ? (
         <div className="grid gap-6 xl:grid-cols-12 items-start">
           {/* A. Transaction Input Form */}
           <Card className="xl:col-span-5">

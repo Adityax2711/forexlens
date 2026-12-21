@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api.routes import assistant_tracker, auth, cards, forex, hidden_fees
+from app.api.routes import assistant_tracker, auth, cards, documents, forex, hidden_fees
 from app.core.cache import get_cache
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
@@ -63,7 +63,7 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type"],
     )
     register_error_handlers(app)
@@ -93,6 +93,7 @@ def create_app() -> FastAPI:
         forex.router,
         cards.router,
         hidden_fees.router,
+        documents.router,
         assistant_tracker.assistant,
         assistant_tracker.tracker,
     ):

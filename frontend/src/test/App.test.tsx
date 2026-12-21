@@ -458,3 +458,172 @@ describe('HiddenFeePage (Phase 1)', () => {
     })
   })
 })
+
+
+describe('HiddenFeePage Document Intelligence (Phase 2)', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('switches to Upload Document tab, uploads a file, reviews extracted fields, and confirms into Phase 1', async () => {
+    vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
+      if (url.includes('/forex/currencies')) {
+        return {
+          data: [
+            { code: 'USD', name: 'US Dollar', symbol: '$', decimals: 2, is_major: true },
+            { code: 'INR', name: 'Indian Rupee', symbol: '₹', decimals: 2, is_major: true },
+          ],
+        } as never
+      }
+      if (url.includes('/documents/9/status')) {
+        return {
+          data: {
+            id: 9,
+            original_filename: 'statement.pdf',
+            file_type: 'pdf',
+            file_size_bytes: 2048,
+            processing_status: 'awaiting_review',
+            extraction_method: 'pdf_text',
+            stage_history: [
+              { stage: 'uploaded', timestamp: '2026-12-21T10:00:00Z', detail: null },
+              { stage: 'validating', timestamp: '2026-12-21T10:00:00Z', detail: null },
+              { stage: 'extracting_text', timestamp: '2026-12-21T10:00:00Z', detail: null },
+              { stage: 'extracting_transactions', timestamp: '2026-12-21T10:00:00Z', detail: null },
+              { stage: 'validating_data', timestamp: '2026-12-21T10:00:00Z', detail: null },
+              { stage: 'awaiting_review', timestamp: '2026-12-21T10:00:00Z', detail: null },
+            ],
+            csv_columns: null,
+            warnings: [],
+            transaction_count: 1,
+            error_message: null,
+            uploaded_at: '2026-12-21T10:00:00Z',
+            extracted_at: '2026-12-21T10:00:01Z',
+          },
+        } as never
+      }
+      if (url.includes('/documents/9/transactions')) {
+        return {
+          data: [
+            {
+              id: 101,
+              document_id: 9,
+              row_index: 0,
+              description: 'VERCEL PRO',
+              transaction_date: '2026-12-10',
+              bank_name: 'HDFC Bank',
+              card_type: 'credit',
+              foreign_currency: 'USD',
+              foreign_amount: '100.00',
+              actual_inr_debit: '8850.00',
+              bank_exchange_rate: '86.00',
+              reference_exchange_rate: null,
+              foreign_tx_fee_inr: '150.00',
+              gst_inr: '27.00',
+              other_charges_inr: null,
+              fees_included_in_bank_rate: false,
+              field_metadata: {
+                description: { value: 'VERCEL PRO', raw_text: 'VERCEL PRO', confidence: null, status: 'high_confidence', source: 'pdf_text' },
+              },
+              overall_status: 'high_confidence',
+              validation_warnings: [],
+              is_duplicate: false,
+              duplicate_of_id: null,
+              user_corrections: null,
+              is_confirmed: false,
+              linked_analysis_id: null,
+              created_at: '2026-12-21T10:00:01Z',
+              updated_at: '2026-12-21T10:00:01Z',
+            },
+          ],
+        } as never
+      }
+      return { data: [] } as never
+    })
+
+    vi.spyOn(api, 'post').mockImplementation(async (url: string) => {
+      if (url.includes('/documents/upload')) {
+        return {
+          data: {
+            id: 9,
+            original_filename: 'statement.pdf',
+            file_type: 'pdf',
+            file_size_bytes: 2048,
+            processing_status: 'awaiting_review',
+            extraction_method: 'pdf_text',
+            stage_history: [],
+            csv_columns: null,
+            warnings: [],
+            transaction_count: 1,
+            error_message: null,
+            uploaded_at: '2026-12-21T10:00:00Z',
+            extracted_at: '2026-12-21T10:00:01Z',
+          },
+        } as never
+      }
+      if (url.includes('/documents/9/confirm')) {
+        return {
+          data: {
+            id: 77,
+            description: 'VERCEL PRO',
+            bank_name: 'HDFC Bank',
+            card_type: 'credit',
+            foreign_currency: 'USD',
+            foreign_amount: '100.00',
+            transaction_date: '2026-12-10',
+            reference_exchange_rate: '85.00',
+            reference_rate_source: 'provider_historical',
+            reference_rate_date: '2026-12-10',
+            bank_exchange_rate: '86.00',
+            actual_inr_debit: '8850.00',
+            reported_foreign_tx_fee_inr: '150.00',
+            reported_gst_inr: '27.00',
+            reported_other_charges_inr: null,
+            fees_included_in_bank_rate: false,
+            reference_inr_amount: '8500.00',
+            bank_converted_inr: '8600.00',
+            exchange_rate_diff: '1.000000',
+            exchange_rate_diff_inr: '100.00',
+            identifiable_charges_inr: '277.00',
+            unexplained_difference_inr: '73.00',
+            total_additional_cost_inr: '350.00',
+            additional_cost_pct: '4.12',
+            effective_exchange_rate: '88.500000',
+            analysis_status: 'partial',
+            charges: [],
+            warnings: [],
+            assumptions: [],
+            unverified_cost_notice: 'Additional cost detected, but its exact source could not be verified.',
+            explanation: {
+              summary: 'Summary text.',
+              identified_charges: [],
+              unexplained_note: 'Additional cost detected, but its exact source could not be verified.',
+              improvement_suggestions: [],
+            },
+            created_at: '2026-12-21T10:01:00Z',
+          },
+        } as never
+      }
+      return { data: {} } as never
+    })
+
+    renderWithProviders(<HiddenFeePage />, '/hidden-fees')
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('tab', { name: /upload document/i }))
+    expect(screen.getByText(/upload financial document/i)).toBeInTheDocument()
+
+    const fileInput = screen.getByLabelText(/choose document file/i)
+    const pdfFile = new File(['%PDF-1.7 test'], 'statement.pdf', { type: 'application/pdf' })
+    await user.upload(fileInput, pdfFile)
+
+    await waitFor(() => {
+      expect(screen.getByText(/review extracted transaction #1/i)).toBeInTheDocument()
+      expect(screen.getByDisplayValue('VERCEL PRO')).toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('button', { name: /confirm & analyze/i }))
+
+    await waitFor(() => {
+      expect(screen.getByText('VERCEL PRO')).toBeInTheDocument()
+      expect(screen.getAllByText('Additional cost detected, but its exact source could not be verified.').length).toBeGreaterThan(0)
+    })
+  })
+})
